@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 
 const URL = 'https://loan-decision.tl-academy.ee/small-loan'
 
@@ -154,5 +154,3 @@ test('move amount slider to the middle > amount greater than default', async ({ 
   const newAmount: number = Number(await amountInput.inputValue())
   expect(newAmount).toBeGreaterThan(Number(defaultAmount))
 });
-
-
