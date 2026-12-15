@@ -114,9 +114,9 @@ test('default state > change amount to 1000 >calculate with mocked backend > mon
 });
 
 
-test('calculate failed with invalid amount and mocked backend', async ({ page }) => {
+test('calculate failed with invalid amount and mocked backend>error is visible', async ({ page }) => {
   // mock backend response before navigation
-  await page.route('**/api/loan-calc?amount=500&period=12', async (route) => {
+  await page.route('**/api/loan-calc?amount=499&period=12', async (route) => {
     await route.fulfill({
       status: 400,
       contentType: 'application/json',
@@ -125,11 +125,34 @@ test('calculate failed with invalid amount and mocked backend', async ({ page })
   })
 
   await page.goto(URL);
-await page.getByTestId('id-small-loan-calculator-field-amount').fill('499');
+  await page.getByTestId('id-small-loan-calculator-field-amount').fill('499');
   await page.getByTestId('id-small-loan-calculator-field-calculate').click();
 
   // mocked value is displayed
   await expect(page.getByTestId('id-small-loan-calculator-field-error')).toBeVisible();
+});
+
+test('move amount slider to the middle > amount greater than default', async ({ page }) => {
+  await page.goto(URL);
+
+  const amountInput: Locator = page.getByTestId('id-small-loan-calculator-field-amount')
+  const amountSlider: Locator = page.getByTestId('id-small-loan-calculator-field-amount-slider')
+
+  // default state
+  const defaultAmount: string = await amountInput.inputValue()
+  expect(defaultAmount).toEqual('500')
+
+  // slider dimensions
+  const box = await amountSlider.boundingBox()
+  // box may be null
+  if (!box) throw new Error('Amount slider is not visible')
+
+  // let's click in the middle of the slider
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+
+  // amount should increase compared to default
+  const newAmount: number = Number(await amountInput.inputValue())
+  expect(newAmount).toBeGreaterThan(Number(defaultAmount))
 });
 
 
